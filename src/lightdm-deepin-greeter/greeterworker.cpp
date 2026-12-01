@@ -15,6 +15,8 @@
 
 #include <DSysInfo>
 #include <QScopedValueRollback>
+#include <QGuiApplication>
+#include <QScreen>
 
 #ifndef ENABLE_DSS_SNIPE
 #include <dde-api/eventlogger.hpp>
@@ -210,6 +212,11 @@ void GreeterWorker::initConnections()
     /* org.freedesktop.login1.Session */
     connect(m_login1SessionSelf, &Login1SessionSelf::ActiveChanged, this, [this](bool active) {
         qCInfo(DDE_SHELL) << "Login1SessionSelf::ActiveChanged:" << active;
+        for (QScreen *screen : QGuiApplication::screens()) {
+            qCInfo(DDE_SHELL) << "Greeter session active:" << active << ", model visible:" << m_model->visible()
+                             << ", screen:" << screen->name() << ", geometry:" << screen->geometry()
+                             << ", dpr:" << screen->devicePixelRatio();
+        }
         if (m_model->currentUser() == nullptr || m_model->currentUser()->name().isEmpty()) {
             qCWarning(DDE_SHELL) << "Current user is invalid or current user's name is empty";
             return;
